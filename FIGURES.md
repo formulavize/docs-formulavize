@@ -7,14 +7,29 @@ The graph images under `docs/public/img/` are generated from the fiz code blocks
 they sit beneath, using the formulavize CLI. They are committed, not built, so
 regenerating them is a manual step.
 
-## How They Are Generated
+## The Renderer
 
-Each figure is rendered twice from the same recipe, once per theme, with the CLI
-run from the `formulavize` package:
+The figures are drawn by `fviz`, the command installed by
+[`@formulavize/cli-formulavize`](https://www.npmjs.com/package/@formulavize/cli-formulavize).
+It is not a dependency of this package — the site builds from the committed
+images alone — so install it where the figures are regenerated:
 
 ```sh
-pnpm cli <recipe.fiz> -o <out>/fig-NN.light.svg --theme light
-pnpm cli <recipe.fiz> -o <out>/fig-NN.dark.svg  --theme dark
+pnpm add -g @formulavize/cli-formulavize
+```
+
+The CLI carries its own copy of the compiler and the renderers, so the figures
+track whichever version of it drew them rather than anything pinned here. Use
+the current release, and regenerate a page's figures as a set rather than one
+at a time, so a page's images stay consistent with each other.
+
+## How They Are Generated
+
+Each figure is rendered twice from the same recipe, once per theme:
+
+```sh
+fviz <recipe.fiz> -o <out>/fig-NN.light.svg --theme light
+fviz <recipe.fiz> -o <out>/fig-NN.dark.svg  --theme dark
 ```
 
 Everything else is left at its default, which is what keeps the figures
