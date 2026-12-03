@@ -9,27 +9,35 @@ regenerating them is a manual step.
 
 ## The Renderer
 
-The figures are drawn by `fviz`, the command installed by
-[`@formulavize/cli-formulavize`](https://www.npmjs.com/package/@formulavize/cli-formulavize).
-It is not a dependency of this package — the site builds from the committed
-images alone — so install it where the figures are regenerated:
+The figures are drawn by `fviz`, the command from
+[`@formulavize/cli-formulavize`](https://www.npmjs.com/package/@formulavize/cli-formulavize),
+reached through the `figures` script:
 
-```sh
-pnpm add -g @formulavize/cli-formulavize
+```json
+"figures": "pnpm dlx @formulavize/cli-formulavize@1.0.0"
 ```
 
-The CLI carries its own copy of the compiler and the renderers, so the figures
-track whichever version of it drew them rather than anything pinned here. Use
-the current release, and regenerate a page's figures as a set rather than one
-at a time, so a page's images stay consistent with each other.
+**It is deliberately not a devDependency.** The site builds from the committed
+images, so neither CI job renders anything: adding the CLI here would put 70
+packages and ~83 MB — a native canvas backend, cytoscape, elkjs, jsdom — into
+every docs install and deploy, and would let a release of a package the site
+never calls break a documentation deploy. `pnpm dlx` keeps that cost on the one
+machine regenerating a figure.
+
+The version is pinned rather than floating because the CLI carries its own copy
+of the compiler and the renderers, so it, not anything in this repo, decides
+what a figure looks like. Pinned, the script records which renderer drew the
+committed images and a bump is a one-line diff to review. Bumping it does not
+retroactively change them: regenerate a page's figures together when touching
+that page, so its images stay consistent with each other.
 
 ## How They Are Generated
 
 Each figure is rendered twice from the same recipe, once per theme:
 
 ```sh
-fviz <recipe.fiz> -o <out>/fig-NN.light.svg --theme light
-fviz <recipe.fiz> -o <out>/fig-NN.dark.svg  --theme dark
+pnpm figures <recipe.fiz> -o <out>/fig-NN.light.svg --theme light
+pnpm figures <recipe.fiz> -o <out>/fig-NN.dark.svg  --theme dark
 ```
 
 Everything else is left at its default, which is what keeps the figures
